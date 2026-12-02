@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.sc binary
+*.stl binary
+*.step -text
+*.png binary
+*.jpg binary
+*.pdf binary
+*.hex -text
+*.eep -text
+*.DXF -text
+*.dxf -text

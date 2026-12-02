@@ -1,0 +1,10 @@
+# travas e copias do SolidCraft
+.~*.lock
+*.sc.bak
+# derivado de printed-wired/stl
+*.zip
+# especificacao marcada como confidencial pelo fabricante: fica so no PC
+ref/tela-clone/Sharp-*
+__pycache__/
+outline*.dxf
+geo.json
