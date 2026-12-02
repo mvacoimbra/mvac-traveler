@@ -1,0 +1,25 @@
+mvac-traveler v3 - versao impressa em 3D, com fio (Cherry MX + Arduino Pro Micro USB-C + jack TRRS)
+
+Pecas (1 de cada):
+  mvac-traveler-v3-printed-wired-left-case.stl           158,6 x 145,7 x 14,0 mm
+  mvac-traveler-v3-printed-wired-left-bottom-plate.stl   158,6 x 145,7 x  4,0 mm
+  mvac-traveler-v3-printed-wired-right-case.stl          158,6 x 145,7 x 14,0 mm
+  mvac-traveler-v3-printed-wired-right-bottom-plate.stl  158,6 x 145,7 x  4,0 mm
+
+Unidade: milimetros. Os arquivos estao na posicao de montagem (Z para cima).
+
+Orientacao sugerida:
+  case: virar de cabeca para baixo, com a face das teclas na mesa. Assim os entalhes dos switches
+        e as torres dos parafusos saem sem suporte.
+  bottom-plate: como esta, com a face plana de baixo na mesa. E praticamente plana (4 mm no total),
+        sai sem suporte. O rasgo do USB-C fica na case.
+
+Medidas que dependem da precisao da impressora:
+  recorte dos switches: 13,9 x 13,9 mm (o de 14,0 deixou os switches frouxos), com entalhe das travas a 1,5 mm do topo
+  furo-guia das torres: 2,5 mm (parafuso de 3,0 x 10 mm)
+  furo da rosca do jack: 8,3 mm, rebaixo do flange: 10,8 mm
+  folga entre a tampa e a case: 0,25 mm por lado
+
+  alojamento do Arduino: 19,0 x 1,5 mm de fundura (0,35 de folga por lado)
+
+  escareado dos parafusos: boca de 7,4 mm a 90 graus (cabeca 0,5 mm abaixo da face)
