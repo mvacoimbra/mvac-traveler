@@ -1,0 +1,17 @@
+{
+    "keyboard_name": "mvac-traveler v3 MX",
+    "usb": {
+        "vid": "0xFEED",
+        "pid": "0x4D58",
+        "device_version": "3.1.0"
+    },
+    "matrix_pins": {
+        "cols": ["B6", "B2", "B3", "B1", "F7", "F6"],
+        "rows": ["C6", "D7", "E6", "B4", "B5"]
+    },
+    "split": {
+        "serial": {
+            "pin": "D0"
+        }
+    }
+}

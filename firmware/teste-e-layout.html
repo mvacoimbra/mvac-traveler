@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mvac-traveler: teste e layout</title>
+<style>
+:root{
+  --bg:#f4f2ed;--panel:#ffffff;--ink:#1c2230;--muted:#5e6676;--line:#d9d4c8;
+  --key:#e9e5dc;--keyline:#a8a090;--keyink:#1c2230;--sub:#7b8290;
+  --done:#2f9e6a;--donebg:#d5efe1;--down:#e07a1f;--downbg:#ffd9b0;--sel:#2b63d9;--warn:#b43c3c;
+  --trns:#b9b2a3;--btn:#ece8df;--btnh:#e1dccf;--accent:#2b63d9;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#14171e;--panel:#1c212b;--ink:#e8ebf1;--muted:#9aa3b3;--line:#2e3542;
+  --key:#262c38;--keyline:#4a5366;--keyink:#e8ebf1;--sub:#8c95a6;
+  --done:#43c88a;--donebg:#173a2b;--down:#ff9a45;--downbg:#4a2c12;--sel:#6ea0ff;--warn:#ff7b7b;
+  --trns:#5a6272;--btn:#262c38;--btnh:#303746;--accent:#6ea0ff;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;padding:14px 16px 6px}
+h1{font-size:18px;margin:0}
+.hint{color:var(--muted);font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:8px 16px 20px}
+@media (max-width:980px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--btn);border:1px solid var(--line);border-radius:7px;padding:5px 10px;cursor:pointer}
+button:hover{background:var(--btnh)}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:var(--warn)}
+input[type=text],textarea{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px;width:100%}
+textarea{font:12px/1.4 ui-monospace,Consolas,monospace;min-height:220px;resize:vertical}
+svg{width:100%;height:auto;display:block;user-select:none}
+.k rect{fill:var(--key);stroke:var(--keyline);stroke-width:.5;cursor:pointer;transition:fill .08s}
+.k.done rect{fill:var(--donebg);stroke:var(--done);stroke-width:.8}
+.k.down rect{fill:var(--downbg);stroke:var(--down);stroke-width:1.2}
+.k.sel rect{stroke:var(--sel);stroke-width:1.4}
+.k text{fill:var(--keyink);font-size:3.6px;font-weight:600;text-anchor:middle;pointer-events:none}
+.k text.sub{fill:var(--sub);font-size:2.3px;font-weight:400}
+.k text.trns{fill:var(--trns)}
+.half{fill:var(--sub);font-size:4px;text-anchor:middle}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:13px}
+.stats b{font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--btn);font-size:12px}
+.pill.layer{background:var(--downbg);color:var(--ink)}
+#log{font:12px/1.5 ui-monospace,Consolas,monospace;max-height:220px;overflow:auto;margin:0;padding:0;list-style:none}
+#log li{border-bottom:1px solid var(--line);padding:2px 0}
+#log .miss{color:var(--warn)}
+h2{font-size:14px;margin:0 0 8px}
+.side{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:6px;align-items:center}
+.muted{color:var(--muted);font-size:12px}
+label.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>mvac-traveler v3</h1>
+  <span class="hint">Aperte as teclas do teclado: cada tecla reconhecida fica verde. Clique numa tecla do desenho para mudar o que ela faz na camada mostrada.</span>
+</header>
+<main>
+  <section class="card">
+    <div class="bar" id="tabs"></div>
+    <svg id="kb" viewBox="-152 -70 304 134" role="img" aria-label="Layout do teclado"></svg>
+    <div class="stats">
+      <span>Esquerda: <b id="sl">0/0</b></span>
+      <span>Direita: <b id="sr">0/0</b></span>
+      <span>Camada detectada: <span class="pill" id="layerNow">base</span></span>
+      <label class="chk"><input type="checkbox" id="showPos"> mostrar posição na matriz</label>
+      <button id="reset">Zerar teste</button>
+    </div>
+  </section>
+  <aside class="side">
+    <section class="card">
+      <h2>Tecla selecionada</h2>
+      <div id="selInfo" class="muted">Clique numa tecla do desenho.</div>
+      <div class="row" style="margin-top:8px">
+        <input type="text" id="kcIn" list="kcList" placeholder="ex.: KC_A, MO(_NAV), LT(_NAV, KC_SPC), LCTL_T(KC_A)" disabled>
+        <button id="kcApply" disabled>Aplicar</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button id="kcTrns" disabled>Transparente</button>
+        <button id="kcNone" disabled>Nenhuma</button>
+      </div>
+      <datalist id="kcList"></datalist>
+    </section>
+    <section class="card">
+      <h2>Últimas teclas</h2>
+      <ul id="log"></ul>
+    </section>
+    <section class="card">
+      <h2>Layout</h2>
+      <div class="bar">
+        <button id="exC">Exportar keymap.c</button>
+        <button id="exJ">Baixar keymap.json</button>
+        <button id="imp">Importar</button>
+        <button id="restore" class="danger">Restaurar padrão</button>
+      </div>
+      <textarea id="io" placeholder="O keymap exportado aparece aqui. Para importar, cole aqui um keymap.c ou keymap.json e clique em Importar."></textarea>
+      <div class="muted" id="ioMsg" style="margin-top:6px">As mudanças ficam salvas neste navegador.</div>
+    </section>
+  </aside>
+</main>
+<script>
+"use strict";
+// ---------------- geometria (mesma do CAD: mm, y para cima) ----------------
+const DX = 82, STG = [0, 0, 4.76, 9.53, 4.76, 0];
+const POS = []; // indice do LAYOUT -> {x, y, rot, w, half, label, matrix}
+for (let r = 0; r < 4; r++) {
+  for (let i = 0; i < 6; i++) {           // esquerda, de fora para dentro
+    const x = -56.806 + i * 19.05, y = -16.29 + STG[i] + (3 - r) * 19.05;
+    POS[r * 12 + i] = { x: -DX + x, y, rot: 0, w: 1, half: 'L', label: `L${r + 1} C${6 - i}`, matrix: [r, 5 - i] };
+  }
+  for (let j = 0; j < 6; j++) {           // direita, de dentro para fora
+    const i = 5 - j, x = -56.806 + i * 19.05, y = -16.29 + STG[i] + (3 - r) * 19.05;
+    POS[r * 12 + 6 + j] = { x: DX - x, y, rot: 0, w: 1, half: 'R', label: `L${r + 1} C${j + 1}`, matrix: [5 + r, j] };
+  }
+}
+const T1 = [44.031, -38.064, -15, 1], T2 = [60.601, -48.704, 75, 1.25];
+POS[48] = { x: -DX + T1[0], y: T1[1], rot: T1[2], w: T1[3], half: 'L', label: 'L5 C2 (polegar de fora)', matrix: [4, 1] };
+POS[49] = { x: -DX + T2[0], y: T2[1], rot: T2[2], w: T2[3], half: 'L', label: 'L5 C1 (polegar de dentro)', matrix: [4, 0] };
+POS[50] = { x: DX - T2[0], y: T2[1], rot: -T2[2], w: T2[3], half: 'R', label: 'L5 C1 (polegar de dentro)', matrix: [9, 0] };
+POS[51] = { x: DX - T1[0], y: T1[1], rot: -T1[2], w: T1[3], half: 'R', label: 'L5 C2 (polegar de fora)', matrix: [9, 1] };
+const N = 52;
+
+// ---------------- keycodes ----------------
+const CODE = {}, LEG = {};
+const put = (kc, code, leg) => { if (code) CODE[kc] = code; LEG[kc] = leg; };
+for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') put('KC_' + c, 'Key' + c, c);
+for (const d of '1234567890') put('KC_' + d, 'Digit' + d, d);
+for (let f = 1; f <= 24; f++) put('KC_F' + f, 'F' + f, 'F' + f);
+[['KC_ESC','Escape','Esc'],['KC_TAB','Tab','Tab'],['KC_ENT','Enter','Enter'],['KC_SPC','Space','Espaço'],['KC_BSPC','Backspace','Bksp'],
+ ['KC_DEL','Delete','Del'],['KC_INS','Insert','Ins'],['KC_HOME','Home','Home'],['KC_END','End','End'],['KC_PGUP','PageUp','PgUp'],['KC_PGDN','PageDown','PgDn'],
+ ['KC_LEFT','ArrowLeft','←'],['KC_RGHT','ArrowRight','→'],['KC_UP','ArrowUp','↑'],['KC_DOWN','ArrowDown','↓'],
+ ['KC_LCTL','ControlLeft','Ctrl'],['KC_RCTL','ControlRight','Ctrl D'],['KC_LSFT','ShiftLeft','Shift'],['KC_RSFT','ShiftRight','Shift D'],
+ ['KC_LALT','AltLeft','Alt'],['KC_RALT','AltRight','AltGr'],['KC_LGUI','MetaLeft','Win'],['KC_RGUI','MetaRight','Win D'],
+ ['KC_MINS','Minus','-'],['KC_EQL','Equal','='],['KC_LBRC','BracketLeft','['],['KC_RBRC','BracketRight',']'],['KC_BSLS','Backslash','\\'],
+ ['KC_SCLN','Semicolon',';'],['KC_QUOT','Quote',"'"],['KC_GRV','Backquote','`'],['KC_COMM','Comma',','],['KC_DOT','Period','.'],['KC_SLSH','Slash','/'],
+ ['KC_NUBS','IntlBackslash','\\ ABNT'],['KC_INT1','IntlRo','/ ABNT'],['KC_CAPS','CapsLock','Caps'],['KC_PSCR','PrintScreen','PrtSc'],['KC_SCRL','ScrollLock','ScrLk'],
+ ['KC_PAUS','Pause','Pause'],['KC_APP','ContextMenu','Menu'],['KC_NUM','NumLock','NumLk'],
+ ['KC_MPLY','MediaPlayPause','Play'],['KC_MNXT','MediaTrackNext','Próx'],['KC_MPRV','MediaTrackPrevious','Ant'],['KC_MSTP','MediaStop','Stop'],
+ ['KC_VOLU','AudioVolumeUp','Vol+'],['KC_VOLD','AudioVolumeDown','Vol-'],['KC_MUTE','AudioVolumeMute','Mudo'],
+ ['KC_NO','', ''],['KC_TRNS','', '▽'],['QK_BOOT','', 'Boot'],['QK_RBT','', 'Reboot'],['EE_CLR','', 'EEClr'],
+].forEach(a => put(...a));
+const SHIFTED = { KC_EXLM: ['Digit1', '!'], KC_AT: ['Digit2', '@'], KC_HASH: ['Digit3', '#'], KC_DLR: ['Digit4', '$'], KC_PERC: ['Digit5', '%'],
+  KC_CIRC: ['Digit6', '^'], KC_AMPR: ['Digit7', '&'], KC_ASTR: ['Digit8', '*'], KC_LPRN: ['Digit9', '('], KC_RPRN: ['Digit0', ')'], KC_UNDS: ['Minus', '_'],
+  KC_PLUS: ['Equal', '+'], KC_LCBR: ['BracketLeft', '{'], KC_RCBR: ['BracketRight', '}'], KC_PIPE: ['Backslash', '|'], KC_COLN: ['Semicolon', ':'],
+  KC_DQUO: ['Quote', '"'], KC_TILD: ['Backquote', '~'], KC_LABK: ['Comma', '<'], KC_RABK: ['Period', '>'], KC_QUES: ['Slash', '?'] };
+for (const k in SHIFTED) put(k, SHIFTED[k][0], SHIFTED[k][1]);
+for (let n = 0; n <= 9; n++) put('KC_P' + n, 'Numpad' + n, 'Num ' + n);
+[['KC_PMNS','NumpadSubtract','Num -'],['KC_PPLS','NumpadAdd','Num +'],['KC_PAST','NumpadMultiply','Num *'],['KC_PSLS','NumpadDivide','Num /'],
+ ['KC_PDOT','NumpadDecimal','Num .'],['KC_PEQL','NumpadEqual','Num ='],['KC_PENT','NumpadEnter','Num Ent'],
+ ['KC_BRID','', 'Bri-'],['KC_BRIU','', 'Bri+'],['KC_SLEP','Sleep','Sleep'],['KC_PWR','Power','Power'],['DB_TOGG','', 'Debug'],
+].forEach(a => put(...a));
+const ALIAS = { _______: 'KC_TRNS', XXXXXXX: 'KC_NO', KC_ESCAPE: 'KC_ESC', KC_ENTER: 'KC_ENT', KC_SPACE: 'KC_SPC', KC_BACKSPACE: 'KC_BSPC',
+  KC_DELETE: 'KC_DEL', KC_RIGHT: 'KC_RGHT', KC_PAGE_UP: 'KC_PGUP', KC_PAGE_DOWN: 'KC_PGDN', KC_LEFT_CTRL: 'KC_LCTL', KC_LEFT_SHIFT: 'KC_LSFT',
+  KC_LEFT_ALT: 'KC_LALT', KC_LEFT_GUI: 'KC_LGUI', KC_RIGHT_CTRL: 'KC_RCTL', KC_RIGHT_SHIFT: 'KC_RSFT', KC_RIGHT_ALT: 'KC_RALT', KC_RIGHT_GUI: 'KC_RGUI',
+  KC_MINUS: 'KC_MINS', KC_EQUAL: 'KC_EQL', KC_LEFT_BRACKET: 'KC_LBRC', KC_RIGHT_BRACKET: 'KC_RBRC', KC_BACKSLASH: 'KC_BSLS', KC_SEMICOLON: 'KC_SCLN',
+  KC_QUOTE: 'KC_QUOT', KC_GRAVE: 'KC_GRV', KC_COMMA: 'KC_COMM', KC_SLASH: 'KC_SLSH', KC_CAPS_LOCK: 'KC_CAPS', KC_TRANSPARENT: 'KC_TRNS',
+  KC_RO: 'KC_INT1', KC_NONUS_BACKSLASH: 'KC_NUBS', KC_PRINT_SCREEN: 'KC_PSCR', KC_AUDIO_VOL_UP: 'KC_VOLU', KC_AUDIO_VOL_DOWN: 'KC_VOLD', KC_AUDIO_MUTE: 'KC_MUTE',
+  KC_MEDIA_PLAY_PAUSE: 'KC_MPLY', KC_MEDIA_NEXT_TRACK: 'KC_MNXT', KC_MEDIA_PREV_TRACK: 'KC_MPRV', RESET: 'QK_BOOT', KC_LCMD: 'KC_LGUI', KC_LWIN: 'KC_LGUI' };
+const MODNAME = { LCTL: 'Ctrl', LSFT: 'Shift', LALT: 'Alt', LGUI: 'Win', RCTL: 'Ctrl D', RSFT: 'Shift D', RALT: 'AltGr', RGUI: 'Win D',
+  C: 'Ctrl', S: 'Shift', A: 'Alt', G: 'Win', LCA: 'Ctrl+Alt', LSA: 'Shift+Alt', LCS: 'Ctrl+Shift', MEH: 'Meh', HYPR: 'Hyper', SGUI: 'Shift+Win' };
+const norm = kc => { kc = (kc || '').trim().replace(/\s+/g, ' ').replace(/\(\s*/g, '(').replace(/\s*\)/g, ')').replace(/\s*,\s*/g, ', '); return ALIAS[kc] || kc; };
+
+// interpreta um keycode: o que ele digita (tap), camada que ele aciona e legenda
+function parse(kc) {
+  kc = norm(kc);
+  let m;
+  if ((m = kc.match(/^(MO|TG|TO|TT|OSL|DF)\((\w+)\)$/))) return { layer: m[2], leg: `${m[1]} ${lname(m[2])}` };
+  if ((m = kc.match(/^LT\((\w+), (.+)\)$/))) { const t = parse(m[2]); return { tap: t.tap, layer: m[1], leg: t.leg, hold: lname(m[1]) }; }
+  if ((m = kc.match(/^(\w+)_T\((.+)\)$/))) { const t = parse(m[2]); return { tap: t.tap, mod: m[1], leg: t.leg, hold: MODNAME[m[1]] || m[1] }; }
+  if ((m = kc.match(/^OSM\(MOD_(\w+)\)$/))) return { leg: `1x ${MODNAME[m[1]] || m[1]}` };
+  if ((m = kc.match(/^(\w+)\((.+)\)$/)) && MODNAME[m[1]]) { const t = parse(m[2]); return { tap: t.tap, leg: `${MODNAME[m[1]]}+${t.leg}`, shift: /^(S|LSFT|RSFT)$/.test(m[1]) || t.shift }; }
+  if (kc in LEG) return { tap: CODE[kc] ? kc : undefined, leg: LEG[kc], trns: kc === 'KC_TRNS', none: kc === 'KC_NO', shift: kc in SHIFTED };
+  return { leg: kc.replace(/^KC_/, ''), unknown: true };
+}
+function lname(ref) { const i = lidx(ref); return i >= 0 ? state.layers[i].name.replace(/^_/, '') : ref; }
+function lidx(ref) { if (/^\d+$/.test(ref)) return +ref; return state.layers.findIndex(l => l.name === ref); }
+
+// ---------------- estado ----------------
+const DEFAULT = { layers: [
+  { name: "_BASE", keys: ["KC_GRV", "KC_1", "KC_2", "KC_3", "KC_4", "KC_5", "KC_6", "KC_7", "KC_8", "KC_9", "KC_0", "KC_CAPS", "KC_TAB", "KC_Q", "KC_W", "KC_E", "KC_R", "KC_T", "KC_Y", "KC_U", "KC_I", "KC_O", "KC_P", "KC_BSLS", "LT(_SYS, KC_ESC)", "LCTL_T(KC_A)", "LSFT_T(KC_S)", "LALT_T(KC_D)", "LGUI_T(KC_F)", "KC_G", "KC_H", "RGUI_T(KC_J)", "RALT_T(KC_K)", "RSFT_T(KC_L)", "RCTL_T(KC_SCLN)", "KC_QUOT", "KC_LSFT", "KC_Z", "KC_X", "KC_C", "KC_V", "KC_B", "KC_N", "KC_M", "KC_COMM", "KC_DOT", "KC_SLSH", "KC_RSFT", "KC_LGUI", "LT(_NUM, KC_SPC)", "KC_BSPC", "LT(_NAV, KC_ENT)"] },
+  { name: "_NUM", keys: ["KC_NUM", "KC_F1", "KC_F2", "KC_F3", "KC_F4", "KC_F5", "KC_F6", "KC_F7", "KC_F8", "KC_F9", "KC_F10", "KC_F11", "KC_GRV", "KC_EXLM", "KC_AT", "KC_HASH", "KC_DLR", "KC_PERC", "KC_P7", "KC_P8", "KC_P9", "KC_PMNS", "KC_PSLS", "KC_F12", "KC_ESC", "KC_CIRC", "KC_AMPR", "KC_ASTR", "KC_LPRN", "KC_RPRN", "KC_P4", "KC_P5", "KC_P6", "KC_PPLS", "KC_PAST", "KC_BSPC", "_______", "KC_UNDS", "KC_LBRC", "KC_RBRC", "KC_LCBR", "KC_RCBR", "KC_P1", "KC_P2", "KC_P3", "KC_PDOT", "KC_PEQL", "KC_ENT", "_______", "_______", "_______", "KC_P0"] },
+  { name: "_NAV", keys: ["KC_NO", "KC_NO", "KC_BRID", "KC_BRIU", "KC_SLEP", "KC_PWR", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_VOLD", "KC_VOLU", "KC_MUTE", "KC_NO", "KC_HOME", "KC_PGUP", "KC_PGDN", "KC_END", "KC_NO", "KC_NO", "KC_NO", "KC_MPRV", "KC_MNXT", "KC_MSTP", "KC_MPLY", "KC_NO", "KC_LEFT", "KC_DOWN", "KC_UP", "KC_RGHT", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_BSPC", "KC_DEL", "KC_NO", "KC_NO", "_______", "_______", "_______", "_______"] },
+  { name: "_SYS", keys: ["QK_BOOT", "QK_RBT", "DB_TOGG", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "_______", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO", "KC_NO"] },
+] };
+const STORE = 'mvac-traveler-layout-v2';
+let state = load(), view = 0, sel = -1;
+const tested = new Set(), down = new Map();
+function load() { try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.layers && s.layers.every(l => l.keys.length === N)) return s; } catch (e) {} return JSON.parse(JSON.stringify(DEFAULT)); }
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+// ---------------- desenho ----------------
+const svg = document.getElementById('kb'), NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const nodes = [];
+function build() {
+  svg.textContent = '';
+  el('text', { x: -DX, y: -64, class: 'half' }, svg).textContent = 'esquerda';
+  el('text', { x: DX, y: -64, class: 'half' }, svg).textContent = 'direita';
+  for (let i = 0; i < N; i++) {
+    const p = POS[i], w = 18 + (p.w - 1) * 19.05, h = 18;
+    const g = el('g', { class: 'k', transform: `translate(${p.x.toFixed(3)} ${(-p.y).toFixed(3)}) rotate(${-p.rot})`, 'data-i': i }, svg);
+    el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 2.2 }, g);
+    const t = el('text', { y: 1.2 }, g), s = el('text', { y: 6.6, class: 'sub' }, g);
+    g.addEventListener('click', () => select(i));
+    nodes[i] = { g, t, s };
+  }
+}
+function fit(t, txt) {
+  t.textContent = txt;
+  t.setAttribute('font-size', txt.length > 9 ? 2.3 : txt.length > 6 ? 2.8 : 3.6);
+}
+function paint() {
+  const L = state.layers[view];
+  for (let i = 0; i < N; i++) {
+    const n = nodes[i], kc = L.keys[i], pr = parse(kc);
+    let leg = pr.leg, sub = document.getElementById('showPos').checked ? POS[i].label.split(' (')[0] : '';
+    if (pr.hold) sub = 'segurar: ' + pr.hold + (sub ? ' · ' + sub : '');
+    if (pr.trns && view > 0) { const b = parse(state.layers[0].keys[i]); leg = '▽'; sub = sub || b.leg; }
+    fit(n.t, leg);
+    n.t.classList.toggle('trns', !!pr.trns);
+    n.s.textContent = sub;
+    n.g.classList.toggle('done', tested.has(i));
+    n.g.classList.toggle('down', [...down.values()].some(s => s.has(i)));
+    n.g.classList.toggle('sel', i === sel);
+  }
+  const cnt = h => { const idx = [...Array(N).keys()].filter(i => POS[i].half === h && !parse(state.layers[0].keys[i]).none);
+    return `${idx.filter(i => tested.has(i)).length}/${idx.length}`; };
+  document.getElementById('sl').textContent = cnt('L');
+  document.getElementById('sr').textContent = cnt('R');
+  tabs();
+}
+function tabs() {
+  const box = document.getElementById('tabs'); box.textContent = '';
+  state.layers.forEach((l, i) => {
+    const b = document.createElement('button'); b.textContent = `${i}: ${l.name.replace(/^_/, '')}`;
+    if (i === view) b.className = 'on';
+    b.onclick = () => { view = i; paint(); showSel(); }; box.appendChild(b);
+  });
+  const add = document.createElement('button'); add.textContent = '+ camada';
+  add.onclick = () => { const name = prompt('Nome da camada nova (ex.: _NUM):', '_L' + state.layers.length); if (!name) return;
+    state.layers.push({ name: name.startsWith('_') ? name : '_' + name, keys: Array(N).fill('_______') }); view = state.layers.length - 1; save(); paint(); };
+  box.appendChild(add);
+  if (view > 0) {
+    const ren = document.createElement('button'); ren.textContent = 'Renomear';
+    ren.onclick = () => { const old = state.layers[view].name, name = prompt('Novo nome:', old); if (!name || name === old) return;
+      const nn = name.startsWith('_') ? name : '_' + name;
+      state.layers.forEach(l => l.keys = l.keys.map(k => k.replace(new RegExp('\\b' + old + '\\b', 'g'), nn)));
+      state.layers[view].name = nn; save(); paint(); };
+    const del = document.createElement('button'); del.textContent = 'Apagar camada'; del.className = 'danger';
+    del.onclick = () => { if (!confirm(`Apagar a camada ${state.layers[view].name}?`)) return; state.layers.splice(view, 1); view = 0; save(); paint(); };
+    box.append(ren, del);
+  }
+}
+
+// ---------------- edicao ----------------
+const kcIn = document.getElementById('kcIn');
+function select(i) { sel = i; paint(); showSel(); kcIn.focus(); kcIn.select(); }
+function showSel() {
+  const on = sel >= 0;
+  ['kcIn', 'kcApply', 'kcTrns', 'kcNone'].forEach(id => document.getElementById(id).disabled = !on);
+  if (!on) return;
+  const p = POS[sel], kc = state.layers[view].keys[sel];
+  document.getElementById('selInfo').innerHTML =
+    `<b>${p.half === 'L' ? 'Esquerda' : 'Direita'}, ${p.label}</b><br>matriz [${p.matrix.join(', ')}], posição ${sel} no LAYOUT, camada ${state.layers[view].name}<br>agora: <code>${kc}</code>`;
+  kcIn.value = kc;
+}
+function setKey(kc) { if (sel < 0) return; state.layers[view].keys[sel] = norm(kc) === 'KC_TRNS' ? '_______' : norm(kc); save(); paint(); showSel(); }
+document.getElementById('kcApply').onclick = () => setKey(kcIn.value);
+kcIn.addEventListener('keydown', e => { if (e.key === 'Enter') { setKey(kcIn.value); e.preventDefault(); } if (e.key === 'Escape') kcIn.blur(); });
+document.getElementById('kcTrns').onclick = () => setKey('_______');
+document.getElementById('kcNone').onclick = () => setKey('XXXXXXX');
+const dl = document.getElementById('kcList');
+[...Object.keys(LEG), 'MO(_NAV)', 'MO(_FN)', 'TG(_NAV)', 'LT(_NAV, KC_SPC)', 'LCTL_T(KC_A)', 'LSFT_T(KC_Z)', 'LCTL(KC_C)', 'S(KC_1)']
+  .forEach(k => { const o = document.createElement('option'); o.value = k; dl.appendChild(o); });
+document.getElementById('showPos').onchange = paint;
+
+// ---------------- teste ----------------
+const logEl = document.getElementById('log'), layerNow = document.getElementById('layerNow');
+const MODCODE = { LCTL: 'ControlLeft', LSFT: 'ShiftLeft', LALT: 'AltLeft', LGUI: 'MetaLeft', RCTL: 'ControlRight', RSFT: 'ShiftRight', RALT: 'AltRight', RGUI: 'MetaRight' };
+// posicoes (e camada) que mandam este e.code. Prefere quem digita a tecla (tap) a quem so a segura (mod-tap),
+// e, quando o Shift chegou junto com a tecla (synth: keycode com shift embutido, como KC_EXLM), quem tem shift.
+function find(code, synth) {
+  const kind = (li, i) => { let pr = parse(state.layers[li].keys[i]);
+    if (pr.trns && li > 0) pr = parse(state.layers[0].keys[i]);
+    if (pr.tap && CODE[norm(pr.tap)] === code) return pr.shift ? 3 : 2;
+    if (pr.mod && MODCODE[pr.mod] === code) return 1;
+    return 0; };
+  const c = [];
+  for (let li = 0; li < state.layers.length; li++) for (let i = 0; i < N; i++) {
+    if (li > 0 && parse(state.layers[li].keys[i]).trns) continue;
+    const k = kind(li, i); if (!k) continue;
+    c.push({ li, i, score: (k >= 2 ? 10 : 0) + ((k === 3) === !!synth ? 5 : 0) - li });
+  }
+  if (!c.length) return null;
+  const best = Math.max(...c.map(x => x.score)), top = c.filter(x => x.score === best), li = top[0].li;
+  return { li, hit: top.filter(x => x.li === li).map(x => x.i) };
+}
+function holders(li) { // teclas da base que levam a camada li
+  return [...Array(N).keys()].filter(i => { const pr = parse(state.layers[0].keys[i]); return pr.layer !== undefined && lidx(pr.layer) === li; });
+}
+function log(txt, miss) { const li = document.createElement('li'); li.textContent = txt; if (miss) li.className = 'miss'; logEl.prepend(li); while (logEl.children.length > 40) logEl.lastChild.remove(); }
+function typing(e) { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
+function handle(code, synth) {
+  const f = find(code, synth);
+  if (!f) { log(`${code}: não está no layout`, true); return; }
+  const set = new Set(f.hit);
+  if (f.li > 0) holders(f.li).forEach(i => set.add(i));
+  set.forEach(i => tested.add(i));
+  down.set(code, set);
+  layerNow.textContent = f.li > 0 ? state.layers[f.li].name.replace(/^_/, '') : 'base';
+  layerNow.classList.toggle('layer', f.li > 0);
+  const p = POS[f.hit[0]], k = state.layers[f.li].keys[f.hit[0]];
+  log(`${synth ? 'Shift+' : ''}${code} → ${parse(k).leg || k} (${p.half === 'L' ? 'esq' : 'dir'} ${p.label.split(' (')[0]}${f.li ? ', camada ' + state.layers[f.li].name.replace(/^_/, '') : ''})`);
+  paint();
+}
+// O QMK manda o Shift no mesmo instante da tecla quando o keycode ja vem com shift (KC_EXLM = Shift+1).
+// Um Shift apertado de verdade chega bem antes; por isso o Shift espera 40 ms antes de contar como tecla.
+let pendingShift = null;
+const SHIFTS = new Set(['ShiftLeft', 'ShiftRight']);
+window.addEventListener('keydown', e => {
+  if (typing(e)) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (SHIFTS.has(e.code)) {
+    const code = e.code;
+    pendingShift = { code, t: performance.now(), timer: setTimeout(() => { if (pendingShift && pendingShift.code === code) { pendingShift = null; handle(code, false); } }, 40) };
+    return;
+  }
+  let synth = false;
+  if (pendingShift && performance.now() - pendingShift.t < 40) { clearTimeout(pendingShift.timer); synth = true; pendingShift = null; }
+  handle(e.code, synth);
+});
+window.addEventListener('keyup', e => {
+  if (typing(e)) return;
+  e.preventDefault();
+  if (pendingShift && pendingShift.code === e.code) { clearTimeout(pendingShift.timer); pendingShift = null; handle(e.code, false); }
+  down.delete(e.code);
+  if (!down.size) { layerNow.textContent = 'base'; layerNow.classList.remove('layer'); }
+  paint();
+});
+window.addEventListener('blur', () => { down.clear(); paint(); });
+document.getElementById('reset').onclick = () => { tested.clear(); down.clear(); logEl.textContent = ''; paint(); };
+
+// ---------------- exportar / importar ----------------
+const io = document.getElementById('io'), ioMsg = document.getElementById('ioMsg');
+function rowsOf(keys, w) {
+  const pad = k => (k + ',').padEnd(w + 1);
+  const out = [];
+  for (let r = 0; r < 4; r++) out.push('        ' + keys.slice(r * 12, r * 12 + 6).map(pad).join(' ') + '    ' + keys.slice(r * 12 + 6, r * 12 + 12).map(pad).join(' ').trimEnd());
+  out.push(' '.repeat(44) + keys.slice(48, 50).map(pad).join(' ') + '    ' + keys.slice(50, 52).map(pad).join(' ').trimEnd());
+  let s = out.join('\n');
+  return s.replace(/,\s*$/, '');
+}
+document.getElementById('exC').onclick = () => {
+  const w = Math.max(7, ...state.layers.flatMap(l => l.keys.map(k => k.length)));
+  const body = state.layers.map(l => `    [${l.name}] = LAYOUT(\n${rowsOf(l.keys, w)}\n    )`).join(',\n');
+  io.value = `// Copyright 2026 mvacoimbra\n// SPDX-License-Identifier: GPL-2.0-or-later\n\n#include QMK_KEYBOARD_H\n\nenum layers { ${state.layers.map(l => l.name).join(', ')} };\n\n` +
+    `const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {\n${body}\n};\n`;
+  io.select(); ioMsg.textContent = 'keymap.c gerado abaixo. Ele vai em firmware/qmk/mvac_traveler/keymaps/<nome>/keymap.c';
+  try { navigator.clipboard.writeText(io.value).then(() => { ioMsg.textContent = 'keymap.c copiado. Ele vai em firmware/qmk/mvac_traveler/keymaps/<nome>/keymap.c'; }, () => {}); } catch (e) {}
+};
+function toJson() {
+  const num = k => k === '_______' ? 'KC_TRNS' : k === 'XXXXXXX' ? 'KC_NO' : k.replace(/\b(_\w+)\b/g, n => { const i = lidx(n); return i >= 0 ? String(i) : n; });
+  return { version: 1, keyboard: 'handwired/mvac_traveler/v3_mx', keymap: 'mvac', layout: 'LAYOUT', layers: state.layers.map(l => l.keys.map(num)) };
+}
+document.getElementById('exJ').onclick = () => {
+  const txt = JSON.stringify(toJson(), null, 2); io.value = txt;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = 'keymap.json'; a.click();
+  ioMsg.textContent = 'keymap.json baixado. O QMK compila direto: qmk compile keymap.json';
+};
+function splitTop(s) { const out = []; let d = 0, cur = ''; for (const ch of s) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && d === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; }
+function importText(txt) {
+  txt = txt.trim();
+  if (txt.startsWith('{')) {
+    const j = JSON.parse(txt);
+    if (!Array.isArray(j.layers)) throw new Error('JSON sem "layers"');
+    return j.layers.map((keys, i) => ({ name: i === 0 ? '_BASE' : '_L' + i, keys: keys.map(k => norm(String(k).replace(/\((\d+)/g, (m, n) => '(' + (n === '0' ? '_BASE' : '_L' + n)))) }));
+  }
+  const clean = txt.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const re = /\[\s*(\w+)\s*\]\s*=\s*LAYOUT\w*\s*\(/g, layers = []; let m;
+  while ((m = re.exec(clean))) {
+    let d = 1, i = re.lastIndex; for (; i < clean.length && d; i++) { if (clean[i] === '(') d++; else if (clean[i] === ')') d--; }
+    layers.push({ name: m[1], keys: splitTop(clean.slice(re.lastIndex, i - 1)).map(norm) });
+  }
+  if (!layers.length) throw new Error('não achei nenhum "[camada] = LAYOUT(...)"');
+  return layers;
+}
+document.getElementById('imp').onclick = () => {
+  try {
+    const layers = importText(io.value);
+    const bad = layers.find(l => l.keys.length !== N);
+    if (bad) throw new Error(`a camada ${bad.name} tem ${bad.keys.length} teclas, o teclado tem ${N}`);
+    layers.forEach(l => l.keys = l.keys.map(k => k === 'KC_TRNS' ? '_______' : k));
+    state = { layers }; view = 0; sel = -1; save(); paint(); showSel();
+    ioMsg.textContent = `Importado: ${layers.length} camadas.`;
+  } catch (e) { ioMsg.textContent = 'Não consegui importar: ' + e.message; }
+};
+document.getElementById('restore').onclick = () => { if (!confirm('Voltar para o layout padrão do firmware? As mudanças daqui se perdem.')) return;
+  state = JSON.parse(JSON.stringify(DEFAULT)); view = 0; sel = -1; save(); paint(); showSel(); };
+
+build(); paint();
+</script>
+</body>
+</html>
