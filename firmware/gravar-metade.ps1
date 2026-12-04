@@ -1,11 +1,11 @@
 # Espera um Pro Micro entrar no bootloader (porta COM nova) e grava o firmware QMK.
 # Tenta varias vezes enquanto a porta existir, porque o Windows as vezes demora a liberar a porta do caterina.
-# uso: gravar-metade.ps1 -Lado right|left|manter [-Modelo v3_mx|scrap] [-Keymap mvac] [-Minutos 30] [-Placas 1]
+# uso: gravar-metade.ps1 -Lado right|left|manter [-Modelo v3_mx|scratch] [-Keymap mvac] [-Minutos 30] [-Placas 1]
 #   right/left: grava tambem a lateralidade na EEPROM (EE_HANDS).
 #   manter: grava so o firmware e mantem o lado que ja esta na EEPROM, entao a ordem das placas nao importa.
 #           Placa nova nunca teve o lado gravado: na primeira vez usar left ou right.
 param([ValidateSet('left', 'right', 'manter')][string]$Lado, [int]$Minutos = 30, [int]$Placas = 1,
-      [ValidateSet('v3_mx', 'scrap')][string]$Modelo = 'v3_mx', [string]$Keymap = 'mvac')
+      [ValidateSet('v3_mx', 'scratch')][string]$Modelo = 'v3_mx', [string]$Keymap = 'mvac')
 $Hex = Join-Path $PSScriptRoot "hex\mvac_traveler_$($Modelo)_$($Keymap).hex"
 if (-not (Test-Path $Hex)) { Write-Output "nao existe $Hex; rodar firmware/compilar.sh $Modelo $Keymap"; exit 1 }
 Write-Output "# firmware: $Hex"

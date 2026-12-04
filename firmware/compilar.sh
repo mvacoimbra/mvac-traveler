@@ -1,12 +1,12 @@
 #!/bin/bash
 # Compila o firmware pelo Docker (Git Bash), sem toolchain AVR no PC.
-#   uso: firmware/compilar.sh <scrap|v3_mx> [keymap=mvac]
+#   uso: firmware/compilar.sh <scratch|v3_mx> [keymap=mvac]
 # Copia firmware/qmk/mvac_traveler para o clone do QMK (a fonte e esta pasta, nao o clone) e deixa o
 # resultado em firmware/hex/mvac_traveler_<modelo>_<keymap>.hex.
 # O clone fica em $QMK_DIR: git clone --depth 1 https://github.com/qmk/qmk_firmware, mais o submodulo lib/lufa.
 set -e
 modelo="$1"; keymap="${2:-mvac}"
-case "$modelo" in scrap|v3_mx) ;; *) echo "uso: $0 <scrap|v3_mx> [keymap]"; exit 1 ;; esac
+case "$modelo" in scratch|v3_mx) ;; *) echo "uso: $0 <scratch|v3_mx> [keymap]"; exit 1 ;; esac
 aqui="$(cd "$(dirname "$0")" && pwd)"
 QMK_DIR="${QMK_DIR:-$HOME/hangar/Personal/Repos/qmk_firmware}"
 destino="$QMK_DIR/keyboards/handwired/mvac_traveler"

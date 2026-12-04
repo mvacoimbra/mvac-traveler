@@ -4,7 +4,7 @@
 //   INVERTIDO so fecha no sentido contrario: diodo soldado ao contrario
 //   SEMDIODO  fecha nos dois sentidos: sem diodo, diodo em curto, ou outra tecla apertada junto
 // Apertar uma tecla de cada vez.
-#ifdef SCRAP   // arduino-cli compile ... --build-property compiler.cpp.extra_flags=-DSCRAP
+#ifdef SCRATCH   // arduino-cli compile ... --build-property compiler.cpp.extra_flags=-DSCRATCH
 const uint8_t ROWS[] = {1, 2, 9, 16, A3};          // L1..L5 = TXO, 2, 9, 16, A3
 const uint8_t COLS[] = {10, A2, A1, A0, 15, 14};   // C1..C6 (C1 = a mais perto dos polegares)
 #else          // V3 MX

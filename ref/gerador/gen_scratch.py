@@ -1,4 +1,4 @@
-# SCRAP: gerador do primeiro modelo impresso (2026-11-25), guardado como estava. O atual e o gen_wired.py.
+# SCRATCH: gerador do primeiro modelo impresso (2026-11-25), guardado como estava. O atual e o gen_wired.py.
 # Grava em <ROOT>/printed-wired: use um ROOT separado para nao sobrescrever o modelo atual.
 # Versao impressa em 3D, com fio: switches Cherry MX (placa integrada), Arduino Pro Micro USB-C, jack TRRS,
 # sem bateria, sem tela, sem hot-swap (handwired), keycaps XDA.  uso: python gen_wired.py <left|right> <ROOT>

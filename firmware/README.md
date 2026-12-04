@@ -6,7 +6,7 @@ USB-C (ATmega32U4, bootloader caterina) em cada metade, ligadas por cabo TRRS ou
 | Modelo | Alvo no QMK | PID USB | Estado (2026-12-02) |
 | --- | --- | --- | --- |
 | **V3 MX** | `handwired/mvac_traveler/v3_mx` | `4D58` | Compilado. Ainda não gravado nem testado em placa |
-| **Scrap** | `handwired/mvac_traveler/scrap` | `4D54` | Gravado e funcionando nas duas metades |
+| **Scratch** | `handwired/mvac_traveler/scratch` | `4D54` | Gravado e funcionando nas duas metades |
 
 Os dois usam o mesmo `config.h`, os mesmos keymaps e o mesmo layout; só muda a pinagem (`<modelo>/keyboard.json`).
 A fonte é `qmk/mvac_traveler` desta pasta. O clone do QMK recebe uma cópia a cada compilação.
@@ -16,7 +16,7 @@ A fonte é `qmk/mvac_traveler` desta pasta. O clone do QMK recebe uma cópia a c
 Igual nas duas metades. **As colunas contam a partir dos polegares:** no lado esquerdo a C1 é a coluna mais à direita
 (5, T, G, B); no direito, que é espelhado, é a mais à esquerda (6, Y, H, N).
 
-| Fio | V3 MX | QMK | Scrap | QMK |
+| Fio | V3 MX | QMK | Scratch | QMK |
 | --- | --- | --- | --- | --- |
 | C1 (mais perto dos polegares) | 10 | B6 | 10 | B6 |
 | C2 | 16 | B2 | A2 | F5 |
@@ -34,7 +34,7 @@ Igual nas duas metades. **As colunas contam a partir dos polegares:** no lado es
 * **V3 MX:** os pinos são os do primeiro teclado (`kb_mvac_voyager`): linhas em 5 a 9, colunas em 10, 16, 14, 15, A0,
   A1 e dado no 3. Uma diferença: naquele, as colunas do lado direito iam da esquerda para a direita (A1 na de dentro).
   Aqui o direito segue a mesma regra do esquerdo (10 na de dentro). Livres: TXO, RXI, 2, 4, A2 e A3.
-* **Scrap:** usa os 12 furos que sobraram inteiros no Arduino da esquerda (ver `../scrap/README.md`).
+* **Scratch:** usa os 12 furos que sobraram inteiros no Arduino da esquerda (ver `../scratch/README.md`).
 * Polegares: o de dentro (mais perto do centro do teclado) na C1, o de fora na C2.
 * Diodos em COL2ROW: a faixa virada para o fio da linha.
 * Se uma metade precisar de outros pinos, usar `split.matrix_pins.right` no `keyboard.json` do modelo.
@@ -55,7 +55,7 @@ Igual nas duas metades. **As colunas contam a partir dos polegares:** no lado es
 
 * `EE_HANDS`: cada metade guarda na EEPROM se é a esquerda ou a direita, e assim qualquer uma funciona sozinha no USB.
 * `SPLIT_USB_DETECT`, `SPLIT_USB_TIMEOUT 5000`, `SPLIT_WATCHDOG_ENABLE`: a metade principal é a que recebe dados do
-  USB. No scrap, sem isso, a metade direita não respondia pelo TRRS; depois de gravar as duas com isso, passou a
+  USB. No scratch, sem isso, a metade direita não respondia pelo TRRS; depois de gravar as duas com isso, passou a
   responder. A explicação provável, não medida, é o VBUS ligado ao VCC nesses clones. O primeiro teclado já usava.
 
 ## Keymaps
@@ -68,7 +68,7 @@ Igual nas duas metades. **As colunas contam a partir dos polegares:** no lado es
 
 ## Compilar (Docker, Git Bash)
 
-    firmware/compilar.sh v3_mx          # ou: scrap; segundo argumento = keymap (padrão mvac)
+    firmware/compilar.sh v3_mx          # ou: scratch; segundo argumento = keymap (padrão mvac)
 
 Precisa de um clone raso do QMK em `~/hangar/Personal/Repos/qmk_firmware` (ou em `$QMK_DIR`) com o submódulo
 `lib/lufa`. O resultado vai para `firmware/hex`. **O script substitui a pasta `keyboards/handwired/mvac_traveler` do
@@ -83,7 +83,7 @@ grava na hora (ele só dura 8 segundos):
     gravar-metade.ps1 -Lado right                 # placa nova da direita
     gravar-metade.ps1 -Lado manter -Placas 2      # regravar as duas sem mudar o lado, em qualquer ordem
 
-O padrão é `-Modelo v3_mx -Keymap mvac`; para o teclado antigo, `-Modelo scrap`. Ele usa o `avrdude` do pacote
+O padrão é `-Modelo v3_mx -Keymap mvac`; para o teclado antigo, `-Modelo scratch`. Ele usa o `avrdude` do pacote
 `arduino:avr` (`%LOCALAPPDATA%\Arduino15`).
 
 Entrar no bootloader, com o TRRS desconectado e o USB só na metade que vai ser gravada:

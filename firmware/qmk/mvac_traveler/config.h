@@ -8,7 +8,7 @@
 // quantum/split_common/eeprom-lefthand.eep ou eeprom-righthand.eep (o QMK Toolbox tem Tools > EEPROM).
 #define EE_HANDS
 
-// Quem e a metade principal: a que recebe dados do USB, e nao a que so tem tensao no VBUS. Sem isto, no scrap, a
+// Quem e a metade principal: a que recebe dados do USB, e nao a que so tem tensao no VBUS. Sem isto, no scratch, a
 // metade direita nao respondia pelo TRRS; com isto passou a responder. A explicacao provavel (nao medida) e o VBUS
 // ligado ao VCC nesses clones. E a mesma configuracao do primeiro teclado (kb_mvac_voyager).
 #define SPLIT_USB_DETECT

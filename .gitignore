@@ -8,3 +8,5 @@ ref/tela-clone/Sharp-*
 __pycache__/
 outline*.dxf
 geo.json
+# gerado por scratch/guia/gerar_guia.py (o PDF fica no git)
+scratch/guia/*.html
