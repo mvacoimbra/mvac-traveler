@@ -1,5 +1,5 @@
 // Copyright 2026 mvacoimbra
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 
 #pragma once
 

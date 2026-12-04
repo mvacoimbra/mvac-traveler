@@ -1,5 +1,5 @@
 // Copyright 2026 mvacoimbra
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 
 // Keymap do primeiro mvac-traveler (repositorio kb_mvac_voyager, keymaps/default/keymap.c),
 // trazido para o v3 sem mudar nenhuma tecla. A ordem do LAYOUT e a mesma nos dois teclados.

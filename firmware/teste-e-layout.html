@@ -360,7 +360,7 @@ function rowsOf(keys, w) {
 document.getElementById('exC').onclick = () => {
   const w = Math.max(7, ...state.layers.flatMap(l => l.keys.map(k => k.length)));
   const body = state.layers.map(l => `    [${l.name}] = LAYOUT(\n${rowsOf(l.keys, w)}\n    )`).join(',\n');
-  io.value = `// Copyright 2026 mvacoimbra\n// SPDX-License-Identifier: GPL-2.0-or-later\n\n#include QMK_KEYBOARD_H\n\nenum layers { ${state.layers.map(l => l.name).join(', ')} };\n\n` +
+  io.value = `// Copyright 2026 mvacoimbra\n// SPDX-License-Identifier: MIT\n\n#include QMK_KEYBOARD_H\n\nenum layers { ${state.layers.map(l => l.name).join(', ')} };\n\n` +
     `const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {\n${body}\n};\n`;
   io.select(); ioMsg.textContent = 'keymap.c gerado abaixo. Ele vai em firmware/qmk/mvac_traveler/keymaps/<nome>/keymap.c';
   try { navigator.clipboard.writeText(io.value).then(() => { ioMsg.textContent = 'keymap.c copiado. Ele vai em firmware/qmk/mvac_traveler/keymaps/<nome>/keymap.c'; }, () => {}); } catch (e) {}

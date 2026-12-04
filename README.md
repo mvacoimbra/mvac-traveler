@@ -106,3 +106,12 @@ assembly impresso de um lado 212606,67, as duas metades lado a lado 425213,34; c
 * Refazer as imagens detalhadas e os cortes do V3 MX (as que existiam eram do scratch e foram para `previews/scratch`).
 * V3 Wood: decidir se a moldura com acrílico vira a padrão e se a moldura ganha travas (hoje precisa de cola quente).
 * Medir as keycaps XDA, a tampa do switch e a tela, se quiser tirar as estimativas.
+
+## Licença
+
+MIT (arquivo `LICENSE`), igual ao primeiro mvac-traveler: modelos, firmware, scripts e documentação podem ser usados,
+alterados e redistribuídos, mantendo o aviso de copyright. Exceções, que seguem as licenças de origem:
+
+* `firmware/eeprom/*.eep` são cópias do QMK (GPL-2.0-or-later). Para compilar, o firmware usa o QMK, que é GPL.
+* O modelo do Arduino Pro Micro (`components/arduino-pro-micro-usbc.sc`, e por tabela os assemblies que o incluem)
+  foi feito a partir de um STEP de terceiros, sem autor nem licença declarados.
