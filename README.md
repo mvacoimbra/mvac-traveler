@@ -21,7 +21,7 @@ com firmware QMK.
 | `previews` | Imagens por modelo; `previews/printed-wired/para-impressao` são as mandadas para quem imprime |
 | `ref/gerador` | Scripts que geram as peças (ver [Como regenerar](#como-regenerar)) |
 | `ref/teste-pinos`, `ref/teste-matriz` | Sketches de teste do Arduino |
-| `ref/*` | Fotos, desenhos de fabricante e STEP. A especificação da Sharp fica só no PC (marcada como confidencial) |
+| `ref/tela-clone` | Fotos e medidas da tela clone. O material de terceiros usado na modelagem (folhas de dados da Sharp e da Cherry, desenho do fabricante do jack, fotos de anúncio e o STEP do Pro Micro) fica só no PC, fora do repositório |
 
 Os arquivos do V3 MX mantêm `printed-wired` no nome: os assemblies são vinculados por nome e caminho relativo.
 

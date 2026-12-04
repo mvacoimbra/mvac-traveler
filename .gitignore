@@ -3,8 +3,11 @@
 *.sc.bak
 # derivado de printed-wired/stl
 *.zip
-# especificacao marcada como confidencial pelo fabricante: fica so no PC
+# material de terceiros (folhas de dados, desenhos de fabricante, fotos de anuncio, STEP): fica so no PC
 ref/tela-clone/Sharp-*
+ref/arduino-pro-micro/
+ref/jack-trrs/
+ref/mx-switch-jwick/
 __pycache__/
 outline*.dxf
 geo.json
