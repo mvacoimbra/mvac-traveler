@@ -5,7 +5,7 @@ com firmware QMK.
 
 | Modelo | Pasta | Estado (2026-12-02) |
 | --- | --- | --- |
-| **V3 MX** (impresso em 3D, com fio) | `printed-wired` | Atual. Mandado para impressão; firmware pronto, falta montar |
+| **V3 MX** (impresso em 3D, com fio) | `printed-wired` | Atual. Impresso, montado e funcionando nas duas metades (2026-12-05) |
 | **V3 Wood** (madeira, sem fio) | `wood-wireless` | Modelado e conferido, não fabricado |
 | **Scratch** (primeiro impresso) | `scratch` | Montado e funcionando. Treino de solda, não é para fabricar |
 
@@ -102,7 +102,6 @@ assembly impresso de um lado 212606,67, as duas metades lado a lado 425213,34; c
 
 ## Pendências
 
-* Montar o V3 MX e validar o firmware `v3_mx` na placa.
 * Refazer as imagens detalhadas e os cortes do V3 MX (as que existiam eram do scratch e foram para `previews/scratch`).
 * V3 Wood: decidir se a moldura com acrílico vira a padrão e se a moldura ganha travas (hoje precisa de cola quente).
 * Medir as keycaps XDA, a tampa do switch e a tela, se quiser tirar as estimativas.

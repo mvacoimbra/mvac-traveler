@@ -5,7 +5,7 @@ USB-C (ATmega32U4, bootloader caterina) em cada metade, ligadas por cabo TRRS ou
 
 | Modelo | Alvo no QMK | PID USB | Estado (2026-12-02) |
 | --- | --- | --- | --- |
-| **V3 MX** | `handwired/mvac_traveler/v3_mx` | `4D58` | Compilado. Ainda não gravado nem testado em placa |
+| **V3 MX** | `handwired/mvac_traveler/v3_mx` | `4D58` | Gravado e funcionando nas duas metades (2026-12-05) |
 | **Scratch** | `handwired/mvac_traveler/scratch` | `4D54` | Gravado e funcionando nas duas metades |
 
 Os dois usam o mesmo `config.h`, os mesmos keymaps e o mesmo layout; só muda a pinagem (`<modelo>/keyboard.json`).
@@ -83,7 +83,9 @@ grava na hora (ele só dura 8 segundos):
     gravar-metade.ps1 -Lado right                 # placa nova da direita
     gravar-metade.ps1 -Lado manter -Placas 2      # regravar as duas sem mudar o lado, em qualquer ordem
 
-O padrão é `-Modelo v3_mx -Keymap mvac`; para o teclado antigo, `-Modelo scratch`. Ele usa o `avrdude` do pacote
+Ele detecta o bootloader pelo dispositivo USB presente, e não pelo nome da porta: o Windows às vezes guarda o nome
+de uma porta que já sumiu (ex. COM10), e o bootloader volta com o mesmo nome. Bipa ao achar o bootloader e duas vezes
+ao terminar. O padrão é `-Modelo v3_mx -Keymap mvac`; para o teclado antigo, `-Modelo scratch`. Ele usa o `avrdude` do pacote
 `arduino:avr` (`%LOCALAPPDATA%\Arduino15`).
 
 Entrar no bootloader, com o TRRS desconectado e o USB só na metade que vai ser gravada:
@@ -92,7 +94,10 @@ Entrar no bootloader, com o TRRS desconectado e o USB só na metade que vai ser 
 * esquerda já com o firmware: segurar Esc e apertar a crase (`QK_BOOT`);
 * direita já com o firmware: segurar o Caps (canto de cima, de fora) enquanto liga o USB.
 
-## Roteiro do V3 MX
+## Roteiro para montar (o que funcionou no V3 MX)
+
+Defeito achado na montagem: dois fios esmaltados encostados nos furos do Arduino fazem duas colunas (ou linhas)
+dispararem juntas em todas as teclas. Conferir com o multímetro entre furos vizinhos antes de ligar.
 
 1. Testar os furos do Arduino antes de soldar (`../ref/teste-pinos`).
 2. Soldar colunas e a primeira linha e testar com `../ref/teste-matriz` (`teste-matriz-v3_mx.hex`); depois o resto.
